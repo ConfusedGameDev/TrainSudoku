@@ -11,7 +11,8 @@
         "Unity.XR.Interaction.Toolkit",
         "Unity.XR.Hands",
         "Unity.InputSystem",
-        "Unity.Localization"
+        "Unity.Localization",
+        "Oculus.Platform"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

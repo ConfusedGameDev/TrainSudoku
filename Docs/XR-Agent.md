@@ -21,6 +21,7 @@ This branch is **Tsugi XR**, the Meta Quest edition. Read these notes alongside 
 - **Shared changes land on `main` first.** That covers `Core`, the level assets and the four data types that stay in `TrainSudoku.Game` (`LevelDefinition`, `LevelCollection`, `LineDefinition`, `NetworkDefinition`). XR references `TrainSudoku.Game` for those four only.
 - A commit here needs the phone's EditMode suite green and `SampleScene` still playing in the Editor. Phone builds ship from `main`.
 - There is **no Meta XR SDK** (XR-PRD X12). Never run `metavr`'s Unity setup tool on this project: it installs Meta XR Core and an `OVRCameraRig`.
+- **The one Meta package is `com.meta.xr.sdk.platform`** (210.0.0, from Meta's scoped registry, scoped to that package alone), for the store entitlement check in `XR/XREntitlement.cs`. It needs only uGUI, Newtonsoft JSON and the Input System, not Meta XR Core. Inside `TrainSudoku.XR` write `Oculus.Platform.Core`: a bare `Core` resolves to the `TrainSudoku.Core` namespace. The check runs only in a release build on the headset and quits on failure, so test a release build through the Alpha channel, not by sideloading.
 
 ## Pinned packages (XR-PRD 10.5)
 
@@ -357,7 +358,7 @@ XR Management and Composition Layers come in as dependencies. If a pin breaks, f
 - There is no `android.hardware.vr.headtracking` `uses-feature`. Meta requires it for immersive apps.
 - `com.oculus.supportedDevices` is `eureka|quest3s`: OpenXR writes Quest 3 by codename. Meta documents `quest3`, so confirm the store accepts the codename.
 - There is no `excludeFromRecents` on the launch activity.
-- An entitlement check will need Meta's Platform SDK. Check that it installs without Meta XR Core.
+- `allowBackup` was unset; the store's security scan flags it. `XRStoreManifest` now writes `false`. The entitlement check is `XREntitlement` (see the rules above).
 
 **A Quest build also rewrites some phone assets.** Restore them with `git restore` before committing:
 - It clears the dynamic atlases of the three Barlow SDF fonts in `02.Graphics/Fonts/SDF/` to 1x1.

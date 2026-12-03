@@ -7,9 +7,10 @@ using UnityEngine;
 namespace TrainSudoku.XR.Editor
 {
     /// <summary>
-    /// The three things the Horizon Store asks of an immersive app's manifest that Unity and OpenXR Meta do not write
+    /// The things the Horizon Store asks of an immersive app's manifest that Unity and OpenXR Meta do not write
     /// (XR11; listed in Docs/XR-Agent.md since the first APK): <c>installLocation="auto"</c>, a required
-    /// <c>android.hardware.vr.headtracking</c> feature, and <c>excludeFromRecents</c> on the launch activity.
+    /// <c>android.hardware.vr.headtracking</c> feature, <c>excludeFromRecents</c> on the launch activity, and
+    /// <c>allowBackup="false"</c> on the application.
     /// </summary>
     /// <remarks>
     /// Only a manifest whose launch activity carries <c>com.oculus.intent.category.VR</c> is touched, so a phone Android
@@ -53,6 +54,7 @@ namespace TrainSudoku.XR.Editor
             }
 
             SetInstallLocation(manifest);
+            DisallowBackup(manifest);
             document.Save(library);
 
             var launcher = Path.Combine(path, "..", "launcher", "src", "main", "AndroidManifest.xml");
@@ -63,13 +65,22 @@ namespace TrainSudoku.XR.Editor
                 if (launcherDocument.DocumentElement != null)
                 {
                     SetInstallLocation(launcherDocument.DocumentElement);
+                    DisallowBackup(launcherDocument.DocumentElement);
                     launcherDocument.Save(launcher);
                 }
             }
 
-            Debug.Log("[XR] Store manifest: installLocation auto, head tracking required, launch activity out of recents.");
+            Debug.Log("[XR] Store manifest: installLocation auto, head tracking required, launch activity out of recents, backup off.");
         }
 
         static void SetInstallLocation(XmlElement manifest) => manifest.SetAttribute("installLocation", AndroidNamespace, "auto");
+
+        // The store's security scan flags any app that does not say allowBackup="false" outright (2026-12-03 test
+        // results on build 1). Set on both modules' <application> so the manifest merger sees one value.
+        static void DisallowBackup(XmlElement manifest)
+        {
+            if (manifest.SelectSingleNode("application") is XmlElement application)
+                application.SetAttribute("allowBackup", AndroidNamespace, "false");
+        }
     }
 }
